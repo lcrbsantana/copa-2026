@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Usuários{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fa-solid fa-users me-2"></i>Usuários</h1>
+    <p class="page-subtitle">Gerenciamento de usuários do sistema</p>
+  </div>
+  <div class="page-header-actions">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newUserModal">
+      <i class="fa-solid fa-user-plus me-2"></i>Novo Usuário
+    </button>
+  </div>
+</div>
+
+<!-- Tabela de usuários -->
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0 users-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome Completo</th>
+          <th>Usuário</th>
+          <th>Perfil</th>
+          <th>Situação</th>
+          <th>Cadastrado em</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="table-avatar">{{ user.full_name[0] | upper }}</div>
+              <strong>{{ user.full_name }}</strong>
+            </div>
+          </td>
+          <td><code>{{ user.username }}</code></td>
+          <td>
+            {% if user.role == 'admin' %}
+              <span class="badge bg-danger"><i class="fa-solid fa-shield-halved me-1"></i>Administrador</span>
+            {% else %}
+              <span class="badge bg-secondary"><i class="fa-solid fa-user me-1"></i>Usuário Padrão</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if user.must_change_password %}
+              <span class="badge bg-warning text-dark"><i class="fa-solid fa-key me-1"></i>Aguardando 1º acesso</span>
+            {% else %}
+              <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>Ativo</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">
+            {{ user.created_at[:10] if user.created_at else '—' }}
+          </td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-primary me-1"
+                    onclick="openEditModal({{ user.id }}, '{{ user.full_name | replace("'", "\\'") }}', '{{ user.role }}')"
+                    title="Editar">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            {% if user.id != session.get('user_id') %}
+            <button class="btn btn-sm btn-outline-danger"
+                    onclick="confirmDelete({{ user.id }}, '{{ user.full_name | replace("'", "\\'") }}')"
+                    title="Excluir">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Nenhum usuário cadastrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Novo Usuário -->
+<div class="modal fade" id="newUserModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('user_new') }}">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-user-plus me-2"></i>Novo Usuário</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info small">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            A senha padrão <strong>copa1234</strong> será atribuída. O usuário deverá alterá-la no primeiro acesso.
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nome Completo</label>
+            <input type="text" class="form-control" name="full_name" required placeholder="Ex: João da Silva">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nome de Usuário (login)</label>
+            <input type="text" class="form-control" name="username" required placeholder="Ex: joao.silva"
+                   pattern="[a-zA-Z0-9._\-]+" title="Apenas letras, números, pontos, traços e underline">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Perfil</label>
+            <select class="form-select" name="role">
+              <option value="user">Usuário Padrão</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check me-1"></i>Criar Usuário
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Editar Usuário -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" id="editUserForm" action="">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-pen me-2"></i>Editar Usuário</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nome Completo</label>
+            <input type="text" class="form-control" name="full_name" id="editFullName" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Perfil</label>
+            <select class="form-select" name="role" id="editRole">
+              <option value="user">Usuário Padrão</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" name="reset_password" value="1" id="resetPwCheck">
+            <label class="form-check-label" for="resetPwCheck">
+              <i class="fa-solid fa-rotate-right me-1 text-warning"></i>
+              Redefinir senha para <code>copa1234</code>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check me-1"></i>Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Form oculto para exclusão -->
+<form method="POST" id="deleteUserForm" action="" style="display:none">
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openEditModal(userId, fullName, role) {
+    document.getElementById('editFullName').value = fullName;
+    document.getElementById('editRole').value = role;
+    document.getElementById('editRole').value = role;
+    document.getElementById('resetPwCheck').checked = false;
+    document.getElementById('editUserForm').action = '/usuarios/editar/' + userId;
+    new bootstrap.Modal(document.getElementById('editUserModal')).show();
+  }
+
+  function confirmDelete(userId, fullName) {
+    if (confirm('Confirma a exclusão do usuário "' + fullName + '"?\nTodas as apostas deste usuário serão removidas.')) {
+      const form = document.getElementById('deleteUserForm');
+      form.action = '/usuarios/excluir/' + userId;
+      form.submit();
+    }
+  }
+</script>
+{% endblock %}

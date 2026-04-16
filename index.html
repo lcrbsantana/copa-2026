@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Início{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fa-solid fa-house me-2"></i>Início</h1>
+    <p class="page-subtitle">Jogos de hoje e amanhã</p>
+  </div>
+</div>
+
+{% set today_games = games | selectattr('game_date', 'equalto', today) | list %}
+{% set tomorrow_games = games | selectattr('game_date', 'equalto', tomorrow) | list %}
+
+<!-- HOJE -->
+<div class="section-block">
+  <div class="section-heading today">
+    <i class="fa-solid fa-calendar-day me-2"></i>Hoje
+    <span class="section-date">{{ today | format_date if today else '' }}</span>
+    {% if not today_games %}
+      <span class="ms-2 badge bg-secondary">Sem jogos</span>
+    {% endif %}
+  </div>
+
+  {% if today_games %}
+  <div class="row g-4">
+    {% for game in today_games %}
+    <div class="col-12 col-lg-6">
+      {% include '_game_card_large.html' %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa-regular fa-calendar-xmark"></i>
+    <p>Nenhum jogo programado para hoje.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- AMANHÃ -->
+<div class="section-block mt-4">
+  <div class="section-heading tomorrow">
+    <i class="fa-solid fa-calendar-plus me-2"></i>Amanhã
+    <span class="section-date">{{ tomorrow | format_date if tomorrow else '' }}</span>
+    {% if not tomorrow_games %}
+      <span class="ms-2 badge bg-secondary">Sem jogos</span>
+    {% endif %}
+  </div>
+
+  {% if tomorrow_games %}
+  <div class="row g-4">
+    {% for game in tomorrow_games %}
+    <div class="col-12 col-lg-6">
+      {% include '_game_card_large.html' %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa-regular fa-calendar-xmark"></i>
+    <p>Nenhum jogo programado para amanhã.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% if not today_games and not tomorrow_games %}
+<div class="no-games-hero">
+  <div class="no-games-icon">⚽</div>
+  <h3>Nenhum jogo nos próximos dias</h3>
+  <p>Confira a <a href="{{ url_for('games_page') }}">lista completa de jogos</a> para ver a programação.</p>
+</div>
+{% endif %}
+{% endblock %}

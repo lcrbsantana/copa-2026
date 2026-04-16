@@ -1,0 +1,46 @@
+{% set clickable = not game.past %}
+<div class="game-card-large {% if game.past %}game-past{% endif %} {% if clickable %}game-clickable{% endif %}"
+     {% if clickable %}onclick="openBetModal({{ game.id }}, '{{ game.home_team }}', '{{ game.home_flag }}', '{{ game.away_team }}', '{{ game.away_flag }}', '{{ game.group_name or game.phase }}', '{{ game.game_date }}', '{{ game.game_time }}')"{% endif %}>
+
+  <div class="card-large-top">
+    <span class="badge-group-large">{{ game.group_name or game.phase }}</span>
+    <div class="farol farol-{{ game.status }}" title="
+      {%- if game.status == 'enviado' %}Apostas enviadas
+      {%- elif game.status == 'preenchendo' %}Em preenchimento
+      {%- else %}Pendente{% endif -%}
+    ">
+      <span class="farol-dot"></span>
+      <span class="farol-label">
+        {%- if game.status == 'enviado' %}Enviado
+        {%- elif game.status == 'preenchendo' %}Preenchendo
+        {%- else %}Pendente{% endif -%}
+      </span>
+    </div>
+  </div>
+
+  <div class="card-large-teams">
+    <div class="team-block-large">
+      <span class="team-flag-large">{{ game.home_flag | flag_img('40x30', 'flag-img-lg') | safe }}</span>
+      <span class="team-name-large">{{ game.home_team }}</span>
+    </div>
+    <div class="vs-block-large">VS</div>
+    <div class="team-block-large away">
+      <span class="team-flag-large">{{ game.away_flag | flag_img('40x30', 'flag-img-lg') | safe }}</span>
+      <span class="team-name-large">{{ game.away_team }}</span>
+    </div>
+  </div>
+
+  <div class="card-large-bottom">
+    <span class="card-datetime-large">
+      <i class="fa-regular fa-calendar me-1"></i>
+      {{ game.game_date[8:10] }}/{{ game.game_date[5:7] }}/{{ game.game_date[:4] }}
+      &nbsp;&bull;&nbsp;
+      <i class="fa-regular fa-clock me-1"></i>{{ game.game_time }}
+    </span>
+    {% if game.past %}
+      <span class="badge-past-large"><i class="fa-solid fa-lock me-1"></i>Encerrado</span>
+    {% else %}
+      <span class="badge-click-large"><i class="fa-solid fa-pen-to-square me-1"></i>Clique para apostar</span>
+    {% endif %}
+  </div>
+</div>

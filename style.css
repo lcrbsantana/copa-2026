@@ -1,0 +1,465 @@
+/* =====================================================
+   COPA DO MUNDO 2026 — Sistema de Apostas
+   Paleta: #003087 (azul FIFA), #C0111F (vermelho), #FFD700 (ouro)
+   ===================================================== */
+
+:root {
+  --primary:    #003087;
+  --primary-lt: #1a4fa0;
+  --red:        #C0111F;
+  --gold:       #FFD700;
+  --bg:         #f0f4f8;
+  --sidebar-w:  240px;
+  --radius:     10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  margin: 0;
+  color: #1e2a3b;
+}
+
+/* =====================================================
+   LOGIN
+   ===================================================== */
+.login-body { background: var(--primary); min-height: 100vh; display: flex; align-items: stretch; }
+
+.login-wrapper { display: flex; width: 100%; min-height: 100vh; }
+
+.login-left {
+  flex: 0 0 420px;
+  background: linear-gradient(160deg, #001a52 0%, var(--primary) 50%, #1a4fa0 100%);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.login-left::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.login-left-content { text-align: center; color: white; position: relative; z-index: 1; padding: 2rem; }
+.login-trophy { font-size: 5rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,.4)); }
+.login-title { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; margin: .5rem 0 0; }
+.login-year { font-size: 1.4rem; font-weight: 300; color: var(--gold); margin: 0; }
+.login-subtitle { font-size: .95rem; opacity: .8; margin: 1rem 0 0; }
+.login-balls { font-size: 1.8rem; margin-top: 2rem; letter-spacing: 8px; opacity: .5; }
+
+.login-right {
+  flex: 1;
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.login-form-box { width: 100%; max-width: 400px; }
+.login-form-header { text-align: center; margin-bottom: 2rem; }
+.login-form-header .login-logo { font-size: 2.5rem; }
+.login-form-header h2 { font-weight: 700; color: var(--primary); margin: .5rem 0 .25rem; }
+.login-form-header p { color: #6c757d; margin: 0; }
+
+.btn-login {
+  background: var(--primary);
+  color: white; border: none; padding: .75rem 1.5rem;
+  font-size: 1rem; font-weight: 600; border-radius: var(--radius);
+  transition: background .2s, transform .1s;
+}
+.btn-login:hover { background: var(--primary-lt); color: white; transform: translateY(-1px); }
+.login-footer-note { text-align: center; color: #adb5bd; font-size: .8rem; margin-top: 2rem; }
+
+/* Change password page */
+.change-pw-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+.change-pw-box { background: white; border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 460px; box-shadow: 0 8px 30px rgba(0,48,135,.15); }
+.change-pw-icon { font-size: 3.5rem; }
+.password-rules { background: #f8f9fa; border-radius: 8px; padding: .75rem 1rem; border-left: 3px solid var(--primary); }
+
+/* =====================================================
+   SIDEBAR
+   ===================================================== */
+.sidebar {
+  position: fixed; top: 0; left: 0;
+  width: var(--sidebar-w); height: 100vh;
+  background: var(--primary);
+  display: flex; flex-direction: column;
+  z-index: 1000;
+  transition: transform .3s ease;
+}
+.sidebar-brand {
+  display: flex; align-items: center; gap: .75rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.brand-icon { font-size: 1.8rem; }
+.brand-text { color: white; font-size: 1.1rem; font-weight: 700; letter-spacing: -.3px; }
+
+.sidebar-nav { flex: 1; padding: 1rem .75rem; display: flex; flex-direction: column; gap: .25rem; }
+.nav-item {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .7rem 1rem; border-radius: 8px;
+  color: rgba(255,255,255,.75); text-decoration: none;
+  font-size: .95rem; font-weight: 500;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: rgba(255,255,255,.12); color: white; }
+.nav-item.active { background: rgba(255,255,255,.2); color: white; font-weight: 600; }
+.nav-icon { width: 20px; text-align: center; font-size: 1rem; opacity: .85; }
+
+.sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid rgba(255,255,255,.1);
+  display: flex; align-items: center; gap: .5rem;
+}
+.user-info { display: flex; align-items: center; gap: .6rem; flex: 1; min-width: 0; }
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.25); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .95rem; flex-shrink: 0;
+}
+.user-details { min-width: 0; }
+.user-name { color: white; font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { margin-top: 2px; }
+.badge-role { font-size: .7rem; padding: 2px 7px; border-radius: 20px; font-weight: 600; }
+.badge-role.admin { background: var(--gold); color: #333; }
+.badge-role.user  { background: rgba(255,255,255,.2); color: white; }
+.btn-logout {
+  color: rgba(255,255,255,.6); font-size: 1.1rem; text-decoration: none; padding: .4rem;
+  border-radius: 6px; transition: color .15s, background .15s; flex-shrink: 0;
+}
+.btn-logout:hover { color: white; background: rgba(255,255,255,.1); }
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.main-content {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  padding: 2rem;
+  transition: margin-left .3s ease;
+}
+.flash-container { margin-bottom: 1rem; }
+
+.sidebar-toggle {
+  display: none; position: fixed; top: 1rem; left: 1rem; z-index: 1100;
+  background: var(--primary); color: white; border: none;
+  border-radius: 8px; padding: .5rem .7rem; font-size: 1.1rem;
+}
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 999; }
+
+/* =====================================================
+   PAGE HEADER
+   ===================================================== */
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;
+}
+.page-title { font-size: 1.6rem; font-weight: 700; color: var(--primary); margin: 0; }
+.page-subtitle { color: #6c757d; margin: .2rem 0 0; font-size: .9rem; }
+.page-header-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+
+/* =====================================================
+   FAROL (STATUS INDICATOR)
+   ===================================================== */
+.farol {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .25rem .65rem; border-radius: 20px;
+  font-size: .78rem; font-weight: 600;
+}
+.farol-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  display: inline-block; animation: pulse 2s infinite;
+}
+.farol-label { white-space: nowrap; }
+
+.farol-pendente   { background: #fee2e2; color: #991b1b; }
+.farol-pendente   .farol-dot { background: #ef4444; box-shadow: 0 0 0 0 rgba(239,68,68,.4); }
+.farol-preenchendo { background: #fef9c3; color: #854d0e; }
+.farol-preenchendo .farol-dot { background: #eab308; box-shadow: 0 0 0 0 rgba(234,179,8,.4); }
+.farol-enviado    { background: #dcfce7; color: #166534; }
+.farol-enviado    .farol-dot { background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.4); animation: none; }
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  70%  { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Legend bar */
+.legend-bar { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.farol-legend { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; font-weight: 500; }
+.farol-legend.farol-pendente    .farol-dot { background: #ef4444; width:9px;height:9px;border-radius:50%;display:inline-block; }
+.farol-legend.farol-preenchendo .farol-dot { background: #eab308; width:9px;height:9px;border-radius:50%;display:inline-block; }
+.farol-legend.farol-enviado     .farol-dot { background: #22c55e; width:9px;height:9px;border-radius:50%;display:inline-block; }
+
+/* =====================================================
+   HOME — GAME CARDS (LARGE)
+   ===================================================== */
+.section-block { }
+.section-heading {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: 1.15rem; font-weight: 700;
+  padding: .6rem 1rem; border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+}
+.section-heading.today    { background: linear-gradient(90deg,#003087 0%,#1a4fa0 100%); color: white; }
+.section-heading.tomorrow { background: linear-gradient(90deg,#1e40af 0%,#3b82f6 100%); color: white; }
+.section-date { font-weight: 400; opacity: .8; font-size: .9rem; }
+
+.game-card-large {
+  background: white; border-radius: 14px;
+  padding: 1.25rem 1.5rem 1rem;
+  box-shadow: 0 2px 8px rgba(0,48,135,.08);
+  border: 1px solid #e2e8f0;
+  transition: transform .2s, box-shadow .2s;
+  height: 100%;
+}
+.game-card-large.game-clickable { cursor: pointer; }
+.game-card-large.game-clickable:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,48,135,.18);
+  border-color: var(--primary);
+}
+.game-card-large.game-past {
+  opacity: .45; filter: grayscale(.6);
+  background: #f8f9fa; cursor: default;
+}
+
+.card-large-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.badge-group-large {
+  background: var(--primary); color: white;
+  padding: .25rem .75rem; border-radius: 20px; font-size: .8rem; font-weight: 600;
+}
+
+.card-large-teams {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem; margin-bottom: 1rem;
+}
+.team-block-large {
+  display: flex; flex-direction: column; align-items: center; gap: .4rem;
+  flex: 1;
+}
+.team-block-large.away { align-items: center; }
+.team-flag-large { font-size: 2.8rem; line-height: 1; display: flex; justify-content: center; }
+.flag-img-lg { height: 42px; width: auto; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.team-name-large { font-size: .95rem; font-weight: 700; text-align: center; color: #1e2a3b; }
+.vs-block-large {
+  font-size: 1.1rem; font-weight: 800; color: #94a3b8;
+  background: #f1f5f9; padding: .4rem .8rem; border-radius: 8px; flex-shrink: 0;
+}
+
+.card-large-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: .75rem; border-top: 1px solid #f1f5f9;
+  flex-wrap: wrap; gap: .5rem;
+}
+.card-datetime-large { font-size: .82rem; color: #64748b; }
+.badge-past-large  { background: #f1f5f9; color: #94a3b8; font-size: .75rem; padding: .2rem .6rem; border-radius: 20px; }
+.badge-click-large { background: #eff6ff; color: var(--primary); font-size: .78rem; padding: .2rem .7rem; border-radius: 20px; font-weight: 600; }
+
+.no-games-hero { text-align: center; padding: 4rem 2rem; }
+.no-games-icon { font-size: 4rem; margin-bottom: 1rem; }
+.no-games-hero h3 { color: #475569; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #94a3b8; }
+.empty-state i { font-size: 3rem; display: block; margin-bottom: .75rem; }
+
+/* =====================================================
+   GAMES PAGE — GAME ROWS
+   ===================================================== */
+.phase-section { margin-bottom: 2rem; }
+.phase-header {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-lt) 100%);
+  color: white; font-weight: 700; font-size: 1rem;
+  padding: .65rem 1.25rem; border-radius: var(--radius) var(--radius) 0 0;
+  margin-bottom: 0;
+}
+.date-separator {
+  background: #eef2f7; padding: .4rem 1.25rem;
+  font-size: .82rem; font-weight: 600; color: #475569;
+  border-left: 3px solid var(--primary);
+}
+
+.game-row {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .75rem 1.25rem;
+  background: white; border-bottom: 1px solid #f1f5f9;
+  transition: background .15s;
+}
+.game-row:last-child { border-bottom: none; border-radius: 0 0 var(--radius) var(--radius); }
+.game-row.game-clickable { cursor: pointer; }
+.game-row.game-clickable:hover { background: #f8faff; }
+.game-row.game-past { opacity: .4; filter: grayscale(.5); cursor: default; }
+
+.game-row-group { flex: 0 0 90px; }
+.badge-group {
+  background: #eff6ff; color: var(--primary);
+  padding: .2rem .6rem; border-radius: 20px;
+  font-size: .72rem; font-weight: 700; white-space: nowrap;
+}
+
+.game-row-teams {
+  flex: 1; display: flex; align-items: center; gap: .5rem; min-width: 0;
+}
+.team-home, .team-away { display: flex; align-items: center; gap: .4rem; flex: 1; min-width: 0; }
+.team-away { justify-content: flex-end; }
+.team-flag { font-size: 1.4rem; flex-shrink: 0; line-height: 1; display: flex; align-items: center; }
+.flag-img { height: 18px; width: auto; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.2); vertical-align: middle; }
+.team-name { font-weight: 600; font-size: .9rem; white-space: nowrap; }
+.game-row-vs {
+  font-weight: 800; font-size: .8rem; color: #94a3b8;
+  background: #f1f5f9; padding: .2rem .5rem; border-radius: 6px; flex-shrink: 0;
+}
+
+.game-row-time { flex: 0 0 65px; text-align: center; font-size: .82rem; color: #64748b; font-weight: 500; }
+.game-row-status { flex: 0 0 130px; display: flex; justify-content: center; }
+.game-row-arrow, .game-row-lock { flex: 0 0 24px; text-align: center; }
+
+/* =====================================================
+   BET MODAL
+   ===================================================== */
+.bet-modal-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-lt) 100%);
+  color: white; border-bottom: none;
+}
+.bet-modal-header .modal-title { color: white; font-weight: 700; font-size: 1.1rem; }
+.modal-game-info { font-size: .85rem; opacity: .85; margin-top: .2rem; }
+.bet-modal-footer {
+  background: #f8faff; border-top: 1px solid #e2e8f0;
+  display: flex; align-items: center; gap: .75rem;
+}
+.modal-status-info { flex: 1; font-size: .85rem; color: #64748b; }
+
+.btn-submit-bets {
+  background: #16a34a; color: white; border: none;
+  padding: .55rem 1.5rem; border-radius: 8px; font-weight: 600;
+  transition: background .2s;
+}
+.btn-submit-bets:hover { background: #15803d; color: white; }
+.btn-submit-bets.submitted { background: #2563eb; }
+.btn-submit-bets.submitted:hover { background: #1d4ed8; }
+
+/* Bet groups inside modal */
+.bet-group-section { margin-bottom: 1.5rem; }
+.bet-group-header {
+  background: var(--primary); color: white;
+  padding: .5rem 1rem; border-radius: 8px 8px 0 0;
+  font-weight: 700; font-size: .9rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.bet-group-body { border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 8px 8px; overflow: hidden; }
+
+.bet-row {
+  display: flex; flex-wrap: wrap; gap: .5rem;
+  padding: .75rem 1rem; border-bottom: 1px solid #f1f5f9;
+  background: white;
+}
+.bet-row:last-child { border-bottom: none; }
+
+.bet-option-btn {
+  padding: .4rem .9rem; border-radius: 6px; cursor: pointer;
+  font-size: .85rem; font-weight: 500; border: 2px solid #e2e8f0;
+  background: white; color: #475569; transition: all .15s; user-select: none;
+}
+.bet-option-btn:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+.bet-option-btn.selected {
+  background: var(--primary); color: white; border-color: var(--primary);
+  font-weight: 600; box-shadow: 0 2px 6px rgba(0,48,135,.3);
+}
+.bet-option-btn.selected-submitted {
+  background: #16a34a; color: white; border-color: #16a34a;
+  font-weight: 600;
+}
+
+/* =====================================================
+   BETS ADMIN PAGE
+   ===================================================== */
+.highlight-legend {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem;
+  padding: .65rem 1rem; background: white; border-radius: var(--radius);
+  border-left: 4px solid var(--gold); box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.hl-badge { font-size: .85rem; font-weight: 600; color: #92400e; }
+
+.bets-game-block {
+  background: white; border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 1.5rem; overflow: hidden;
+}
+.bets-game-header {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-lt) 100%);
+  color: white; padding: .85rem 1.25rem;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem;
+}
+.bets-game-info { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.bets-group-badge { background: rgba(255,255,255,.2); padding: .2rem .7rem; border-radius: 20px; font-size: .78rem; font-weight: 700; }
+.bets-teams { font-weight: 700; font-size: .95rem; }
+.vs-small { font-size: .8rem; opacity: .7; margin: 0 .25rem; }
+.bets-datetime { font-size: .8rem; opacity: .8; }
+.bets-submitted-count { font-size: .85rem; background: rgba(255,255,255,.15); padding: .3rem .8rem; border-radius: 20px; white-space: nowrap; }
+
+.bets-options-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: #e2e8f0; }
+.bet-group-panel { background: white; padding: 1rem; }
+.bet-group-title { font-weight: 700; font-size: .85rem; color: var(--primary); margin-bottom: .75rem; padding-bottom: .4rem; border-bottom: 2px solid #eff6ff; }
+.bet-row-options { margin-bottom: .75rem; }
+
+.bet-option-stat {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .35rem .5rem; border-radius: 6px; margin-bottom: .3rem;
+  transition: background .15s;
+}
+.bet-option-stat:hover { background: #f8faff; }
+.bet-option-highlight { background: #fffbeb !important; border: 1px solid #fbbf24; }
+.bet-opt-name { font-size: .8rem; font-weight: 500; flex: 0 0 160px; min-width: 0; color: #374151; }
+.bet-option-highlight .bet-opt-name { font-weight: 700; color: #92400e; }
+.bet-opt-bar-wrap { flex: 1; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; min-width: 40px; }
+.bet-opt-bar { height: 100%; background: var(--primary); border-radius: 3px; transition: width .4s; }
+.bet-option-highlight .bet-opt-bar { background: #f59e0b; }
+.bet-opt-count { flex: 0 0 65px; text-align: right; display: flex; gap: .3rem; align-items: center; justify-content: flex-end; }
+.bet-count-num { font-weight: 700; font-size: .85rem; color: var(--primary); }
+.bet-count-pct { font-size: .75rem; color: #94a3b8; }
+
+.user-detail-section { padding: 0 1rem 1rem; }
+.user-detail-section summary { cursor: pointer; padding: .6rem 0; color: var(--primary); font-size: .85rem; font-weight: 600; }
+.user-bets-table-wrap { overflow-x: auto; }
+.user-bets-table { font-size: .75rem; }
+.user-bets-table thead th { background: var(--primary) !important; color: white; font-size: .72rem; white-space: nowrap; }
+
+/* =====================================================
+   USERS PAGE
+   ===================================================== */
+.users-table thead th { background: var(--primary); color: white; border: none; font-size: .85rem; }
+.table-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .85rem; flex-shrink: 0;
+}
+
+/* PDF button */
+.btn-pdf {
+  background: #dc2626; color: white; border: none;
+  padding: .5rem 1.25rem; border-radius: 8px; font-weight: 600;
+  text-decoration: none; display: inline-flex; align-items: center;
+  transition: background .2s;
+}
+.btn-pdf:hover { background: #b91c1c; color: white; }
+
+/* =====================================================
+   SECTION BLOCKS (HOME)
+   ===================================================== */
+.section-block { margin-bottom: 2rem; }
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-toggle { display: block; }
+  .sidebar-overlay.show { display: block; }
+  .main-content { margin-left: 0; padding: 1rem; padding-top: 3.5rem; }
+  .login-left { display: none; }
+  .game-row-group { flex: 0 0 60px; }
+  .game-row-time { flex: 0 0 55px; }
+  .game-row-status { flex: 0 0 80px; }
+  .bets-options-grid { grid-template-columns: 1fr; }
+}

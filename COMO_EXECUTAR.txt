@@ -1,0 +1,59 @@
+========================================================
+  COPA DO MUNDO 2026 — Sistema de Apostas
+  Instruções de instalação e execução
+========================================================
+
+PRÉ-REQUISITOS
+--------------
+1. Instale o Python 3.10 ou superior:
+   → https://www.python.org/downloads/
+   ✅ IMPORTANTE: durante a instalação, marque a opção
+      "Add Python to PATH"
+
+2. Abra o Prompt de Comando (cmd) ou o PowerShell
+   nesta pasta e execute:
+
+   pip install flask reportlab
+
+3. Para iniciar o servidor:
+
+   python app.py
+
+4. Abra o navegador em:
+   http://localhost:5000
+
+========================================================
+CREDENCIAIS INICIAIS
+========================================================
+
+  Usuário : admin
+  Senha   : copa1234
+
+  (Você será solicitado a definir uma nova senha
+   no primeiro acesso)
+
+========================================================
+FUNCIONALIDADES
+========================================================
+
+  Perfil Administrador:
+  • Início     → jogos de hoje e amanhã
+  • Jogos      → todos os jogos + apostas
+  • Apostas    → resumo consolidado + export PDF
+  • Usuários   → gerenciar usuários do sistema
+
+  Perfil Usuário Padrão:
+  • Início     → jogos de hoje e amanhã
+  • Jogos      → todos os jogos + apostas
+
+========================================================
+ARQUIVO DO BANCO DE DADOS
+========================================================
+
+  O banco de dados SQLite é criado automaticamente
+  na primeira execução: copa_apostas.db
+
+  Para reiniciar o banco, delete o arquivo e
+  reinicie o servidor.
+
+========================================================

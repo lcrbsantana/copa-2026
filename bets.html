@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Apostas{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fa-solid fa-chart-bar me-2"></i>Apostas</h1>
+    <p class="page-subtitle">Visão consolidada das apostas por jogo</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('bets_pdf') }}" class="btn btn-pdf" target="_blank">
+      <i class="fa-solid fa-file-pdf me-2"></i>Exportar PDF
+    </a>
+  </div>
+</div>
+
+<!-- Legenda -->
+<div class="highlight-legend mb-4">
+  <span class="hl-badge"><i class="fa-solid fa-star me-1"></i>Destaque: ≥ 80% dos usuários escolheram esta opção</span>
+  <span class="ms-3 text-muted small">Total de usuários: <strong>{{ users | length }}</strong></span>
+</div>
+
+{% set games_with_bets = games | selectattr('total_submitted', 'gt', 0) | list %}
+{% set games_no_bets   = games | rejectattr('total_submitted', 'gt', 0) | list %}
+
+{% if not games_with_bets %}
+<div class="empty-state mt-4">
+  <i class="fa-solid fa-inbox"></i>
+  <p>Nenhuma aposta enviada ainda.</p>
+</div>
+{% endif %}
+
+{% for game in games_with_bets %}
+<div class="bets-game-block">
+  <div class="bets-game-header">
+    <div class="bets-game-info">
+      <span class="bets-group-badge">{{ game.group_name or game.phase }}</span>
+      <span class="bets-teams">
+        {{ game.home_flag | flag_img('20x15','flag-img') | safe }} {{ game.home_team }}
+        <span class="vs-small">vs</span>
+        {{ game.away_flag | flag_img('20x15','flag-img') | safe }} {{ game.away_team }}
+      </span>
+      <span class="bets-datetime">
+        <i class="fa-regular fa-calendar me-1"></i>
+        {{ game.game_date[8:10] }}/{{ game.game_date[5:7] }}/{{ game.game_date[:4] }}
+        &bull; {{ game.game_time }}
+      </span>
+    </div>
+    <div class="bets-submitted-count">
+      <i class="fa-solid fa-users me-1"></i>
+      <strong>{{ game.total_submitted }}</strong> / {{ users | length }} enviaram
+    </div>
+  </div>
+
+  <div class="bets-options-grid">
+    {% for grp in betting_options %}
+    {% set has_any = namespace(v=false) %}
+    {% for r_idx, row in grp.rows | enumerate %}
+      {% for opt in row %}
+        {% if game.option_counts.get(grp.id ~ '|' ~ r_idx ~ '|' ~ opt, 0) > 0 %}{% set has_any.v = true %}{% endif %}
+      {% endfor %}
+    {% endfor %}
+
+    {% if has_any.v %}
+    <div class="bet-group-panel">
+      <div class="bet-group-title">{{ grp.name }}</div>
+      {% for r_idx, row in grp.rows | enumerate %}
+      <div class="bet-row-options">
+        {% for opt in row %}
+        {% set opt_key = grp.id ~ '|' ~ r_idx ~ '|' ~ opt %}
+        {% set cnt = game.option_counts.get(opt_key, 0) %}
+        {% set pct = (cnt / game.total_submitted * 100) | round | int if game.total_submitted > 0 else 0 %}
+        {% set is_hl = opt_key in game.highlights %}
+        <div class="bet-option-stat {% if is_hl %}bet-option-highlight{% endif %}">
+          <div class="bet-opt-name">
+            {% if is_hl %}<i class="fa-solid fa-star me-1 text-warning"></i>{% endif %}
+            {{ opt }}
+          </div>
+          <div class="bet-opt-bar-wrap">
+            <div class="bet-opt-bar" style="width: {{ pct }}%"></div>
+          </div>
+          <div class="bet-opt-count">
+            <span class="bet-count-num">{{ cnt }}</span>
+            <span class="bet-count-pct">{{ pct }}%</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Detalhamento por usuário -->
+  <details class="user-detail-section">
+    <summary><i class="fa-solid fa-list-ul me-1"></i>Ver apostas individuais</summary>
+    <div class="user-bets-table-wrap mt-3">
+      <table class="table table-sm table-bordered user-bets-table">
+        <thead>
+          <tr class="table-dark">
+            <th>Usuário</th>
+            {% for grp in betting_options %}
+              {% for r_idx, row in grp.rows | enumerate %}
+                <th class="text-center small">{{ grp.name[:4] }}…R{{ r_idx+1 }}</th>
+              {% endfor %}
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          {% set ubets = game.user_bets.get(user.id, {}) %}
+          {% if ubets %}
+          <tr>
+            <td class="fw-semibold">{{ user.full_name }}</td>
+            {% for grp in betting_options %}
+              {% for r_idx, row in grp.rows | enumerate %}
+              {% set key = grp.id ~ '_' ~ r_idx %}
+              {% set sel = ubets.get(key, '') %}
+              <td class="text-center small {% if sel in game.highlights %}table-warning{% endif %}">
+                {{ sel or '—' }}
+              </td>
+              {% endfor %}
+            {% endfor %}
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+{% endfor %}
+{% endblock %}

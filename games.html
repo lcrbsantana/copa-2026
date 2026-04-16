@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Jogos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fa-solid fa-futbol me-2"></i>Jogos</h1>
+    <p class="page-subtitle">Copa do Mundo 2026 — Programação completa</p>
+  </div>
+  <div class="page-header-actions">
+    <div class="legend-bar">
+      <span class="farol-legend farol-pendente"><span class="farol-dot"></span> Pendente</span>
+      <span class="farol-legend farol-preenchendo"><span class="farol-dot"></span> Preenchendo</span>
+      <span class="farol-legend farol-enviado"><span class="farol-dot"></span> Enviado</span>
+    </div>
+  </div>
+</div>
+
+{% set ns = namespace(current_phase='', current_date='') %}
+
+{% for game in games %}
+  {% if game.phase != ns.current_phase %}
+    {% if ns.current_phase != '' %}</div>{% endif %}
+    {% set ns.current_phase = game.phase %}
+    <div class="phase-section">
+    <div class="phase-header">
+      <i class="fa-solid fa-trophy me-2"></i>{{ game.phase }}
+    </div>
+  {% endif %}
+
+  {% if game.game_date != ns.current_date %}
+    {% set ns.current_date = game.game_date %}
+    <div class="date-separator">
+      <span>
+        <i class="fa-regular fa-calendar me-1"></i>
+        {{ game.game_date[8:10] }}/{{ game.game_date[5:7] }}/{{ game.game_date[:4] }}
+      </span>
+    </div>
+  {% endif %}
+
+  {% set clickable = not game.past %}
+  <div class="game-row {% if game.past %}game-past{% endif %} {% if clickable %}game-clickable{% endif %}"
+       {% if clickable %}onclick="openBetModal({{ game.id }},
+         '{{ game.home_team }}', '{{ game.home_flag }}',
+         '{{ game.away_team }}', '{{ game.away_flag }}',
+         '{{ game.group_name or game.phase }}',
+         '{{ game.game_date }}', '{{ game.game_time }}')"{% endif %}>
+
+    <div class="game-row-group">
+      <span class="badge-group">{{ game.group_name or '—' }}</span>
+    </div>
+
+    <div class="game-row-teams">
+      <div class="team-home">
+        <span class="team-flag">{{ game.home_flag | flag_img | safe }}</span>
+        <span class="team-name">{{ game.home_team }}</span>
+      </div>
+      <div class="game-row-vs">VS</div>
+      <div class="team-away">
+        <span class="team-name">{{ game.away_team }}</span>
+        <span class="team-flag">{{ game.away_flag | flag_img | safe }}</span>
+      </div>
+    </div>
+
+    <div class="game-row-time">
+      <i class="fa-regular fa-clock me-1"></i>{{ game.game_time }}
+    </div>
+
+    <div class="game-row-status">
+      <div class="farol farol-{{ game.status }}" title="
+        {%- if game.status == 'enviado' %}Apostas enviadas
+        {%- elif game.status == 'preenchendo' %}Em preenchimento
+        {%- else %}Pendente{% endif -%}
+      ">
+        <span class="farol-dot"></span>
+        <span class="farol-label d-none d-md-inline">
+          {%- if game.status == 'enviado' %}Enviado
+          {%- elif game.status == 'preenchendo' %}Preenchendo
+          {%- else %}Pendente{% endif -%}
+        </span>
+      </div>
+    </div>
+
+    {% if game.past %}
+    <div class="game-row-lock">
+      <i class="fa-solid fa-lock text-muted"></i>
+    </div>
+    {% else %}
+    <div class="game-row-arrow">
+      <i class="fa-solid fa-chevron-right text-primary"></i>
+    </div>
+    {% endif %}
+  </div>
+{% endfor %}
+
+{% if ns.current_phase != '' %}</div>{% endif %}
+
+{% if not games %}
+<div class="empty-state mt-5">
+  <i class="fa-solid fa-futbol"></i>
+  <p>Nenhum jogo cadastrado.</p>
+</div>
+{% endif %}
+{% endblock %}

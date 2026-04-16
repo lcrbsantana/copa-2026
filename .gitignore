@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Variáveis de ambiente — NUNCA commitar
+.env
+
+# Banco de dados local — não vai para o repositório
+*.db
+*.sqlite
+*.sqlite3
+
+# Sistema operacional
+Thumbs.db
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/

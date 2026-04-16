@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Copa do Mundo 2026{% endblock %} — Apostas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">⚽</span>
+    <span class="brand-text">Copa 2026</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('home') }}"
+       class="nav-item {% if request.endpoint == 'home' %}active{% endif %}">
+      <i class="fa-solid fa-house nav-icon"></i>
+      <span>Início</span>
+    </a>
+    <a href="{{ url_for('games_page') }}"
+       class="nav-item {% if request.endpoint == 'games_page' %}active{% endif %}">
+      <i class="fa-solid fa-futbol nav-icon"></i>
+      <span>Jogos</span>
+    </a>
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('bets_admin') }}"
+       class="nav-item {% if request.endpoint == 'bets_admin' %}active{% endif %}">
+      <i class="fa-solid fa-chart-bar nav-icon"></i>
+      <span>Apostas</span>
+    </a>
+    <a href="{{ url_for('users_page') }}"
+       class="nav-item {% if request.endpoint == 'users_page' %}active{% endif %}">
+      <i class="fa-solid fa-users nav-icon"></i>
+      <span>Usuários</span>
+    </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ session.get('full_name', 'U')[0] | upper }}</div>
+      <div class="user-details">
+        <div class="user-name">{{ session.get('full_name', '') }}</div>
+        <div class="user-role">
+          {% if session.get('role') == 'admin' %}
+            <span class="badge-role admin">Admin</span>
+          {% else %}
+            <span class="badge-role user">Usuário</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn-logout" title="Sair">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </a>
+  </div>
+</div>
+
+<!-- ========== TOGGLE SIDEBAR (mobile) ========== -->
+<button class="sidebar-toggle" id="sidebarToggle">
+  <i class="fa-solid fa-bars"></i>
+</button>
+
+<!-- ========== MAIN CONTENT ========== -->
+<div class="main-content" id="mainContent">
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<!-- ========== MODAL DE APOSTAS ========== -->
+<div class="modal fade" id="betModal" tabindex="-1" aria-labelledby="betModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bet-modal-header">
+        <div>
+          <h5 class="modal-title" id="betModalLabel">Apostas do Jogo</h5>
+          <div class="modal-game-info" id="modalGameInfo"></div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="betModalBody">
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary"></div>
+        </div>
+      </div>
+      <div class="modal-footer bet-modal-footer">
+        <div class="modal-status-info" id="modalStatusInfo"></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        <button type="button" class="btn btn-submit-bets" id="btnSubmitBets" onclick="submitBets()">
+          <i class="fa-solid fa-paper-plane me-2"></i>Enviar Apostas
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay sidebar (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>window.BETTING_OPTIONS = {{ betting_options_json | safe }};</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
